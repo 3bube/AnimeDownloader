@@ -311,7 +311,25 @@ if not os.path.exists(title):
 print("\nDownloading in ", os.getcwd() + os.sep + title + "\n")
 
 # Download episodes
+failed_episodes = []
 for key, value in tqdm.tqdm(episodes.items(), desc="Downloading Episodes"):
     destination = os.path.join(title,f"{key}_{lang}_{quality}.mp4")
-    download_link = kwik_token.get_dl_link(value)
-    pahe.download_file(url=download_link, destination=destination)
+    try:
+        download_link = kwik_token.get_dl_link(value)
+        pahe.download_file(url=download_link, destination=destination)
+    except Exception as e:
+        print(f"\nError downloading episode {key}: {str(e)}")
+        print(f"Skipping episode {key} and continuing with next episode...\n")
+        failed_episodes.append(key)
+        continue
+
+# Report failed episodes if any
+if failed_episodes:
+    print(f"\n{'='*50}")
+    print(f"Download completed with {len(failed_episodes)} failed episode(s):")
+    for ep in failed_episodes:
+        print(f"  - Episode {ep}")
+    print(f"{'='*50}\n")
+    print("You can try downloading the failed episodes again later.")
+else:
+    print("\nAll episodes downloaded successfully!")
