@@ -72,10 +72,15 @@ Follow these steps to download your favorite anime episodes:
 ### Step 6: Download Episodes
 
 1. Review your selections on the download page
-2. Click the download button for each episode you want
-3. The download will start automatically
-4. Episodes will be saved to the `Downloads` folder in the project directory
-5. Each anime gets its own subfolder with the anime name
+2. Click "Process All Episodes" to prepare download links for all episodes
+3. Wait for episodes to show "Ready" status with checkmarks (green checkmarks)
+4. If some episodes fail (red X marks), click "Retry Failed" to retry only the failed ones
+5. Choose how to download:
+   - **Individual Downloads**: Click the "Download" button next to each episode
+   - **Bulk Download**: Click "Download All" to automatically download all ready episodes
+6. Bulk downloads open in new tabs with 2-second delays to avoid browser limits
+7. Episodes will be saved to the `Downloads` folder in the project directory
+8. Each anime gets its own subfolder with the anime name
 
 ### Step 7: Monitor Progress
 
@@ -98,7 +103,7 @@ AnimeDownloader/Downloads/[Anime Name]/
 
 Each episode file is named as: `[Episode Number]_[Language]_[Quality].mp4`
 
-Example: `1_jpn_720.mp4`
+Example: `Naruto_jpn_720.mp4`
 
 ## Troubleshooting
 

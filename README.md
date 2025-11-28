@@ -56,8 +56,11 @@ See [FRONTEND_SETUP.md](./FRONTEND_SETUP.md) for detailed frontend setup instruc
 2. **Select**: Choose your anime from the results
 3. **Episodes**: Pick episode range (e.g., 1-12)
 4. **Quality**: Select language and video quality
-5. **Download**: Click download buttons for each episode
-6. **Location**: Files save to `Downloads/[Anime Name]/` folder
+5. **Process**: Click "Process All Episodes" to prepare downloads
+6. **Retry**: If some fail, click "Retry Failed" to retry only failed episodes
+7. **Download**: Choose individual downloads or "Download All" for bulk
+8. **Multi-task**: Use "Start New Download" to open new tabs for multiple anime
+9. **Location**: Files save to `Downloads/[Anime Name]/` folder
 
 ## How start.bat Works 🔧
 

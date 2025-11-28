@@ -40,7 +40,7 @@ export function SearchBar({ onSearch, isLoading }: SearchBarProps) {
       </form>
       {isLoading && (
         <div className="text-center text-sm text-muted-foreground">
-          🔍 Searching AnimePahe and fetching episode information...
+          🔍 Searching Anime information...
         </div>
       )}
     </div>

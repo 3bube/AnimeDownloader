@@ -56,12 +56,24 @@ export function DownloadManager({
     setDownloadItems(items);
   }, [episodeRange]);
 
-  const processEpisodes = async () => {
+  const processEpisodes = async (retryFailed = false) => {
     setIsProcessing(true);
     const updatedItems = [...downloadItems];
 
+    const itemsToProcess = retryFailed
+      ? updatedItems.filter((item) => item.status === "error")
+      : updatedItems.filter(
+          (item) => item.status === "pending" || item.status === "error"
+        );
+
     for (let i = 0; i < updatedItems.length; i++) {
       const item = updatedItems[i];
+      const shouldProcess = retryFailed
+        ? item.status === "error"
+        : item.status === "pending" || item.status === "error";
+
+      if (!shouldProcess) continue;
+
       const episodeNum = item.episodeNumber;
 
       try {
@@ -135,6 +147,40 @@ export function DownloadManager({
     }
   };
 
+  const downloadAllEpisodes = async () => {
+    const readyItems = downloadItems.filter((item) => item.status === "ready");
+    console.log(`Starting bulk download of ${readyItems.length} episodes`);
+
+    for (let i = 0; i < readyItems.length; i++) {
+      const item = readyItems[i];
+      console.log(
+        `Downloading episode ${item.episodeNumber} (${i + 1}/${
+          readyItems.length
+        })`
+      );
+
+      // Update status to downloading
+      const updatedItems = downloadItems.map((d) =>
+        d.episodeNumber === item.episodeNumber
+          ? { ...d, status: "downloading" as const }
+          : d
+      );
+      setDownloadItems(updatedItems);
+
+      // Open download link
+      if (item.downloadLink) {
+        window.open(item.downloadLink, "_blank");
+      }
+
+      // Wait 2 seconds between downloads to avoid overwhelming browser
+      if (i < readyItems.length - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
+
+    console.log("Bulk download completed");
+  };
+
   const completedCount = downloadItems.filter(
     (i) => i.status === "ready"
   ).length;
@@ -151,14 +197,36 @@ export function DownloadManager({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Button
-          onClick={processEpisodes}
-          disabled={isProcessing}
-          className="w-full"
-          size="lg"
-        >
-          {isProcessing ? "Processing Episodes..." : "Process All Episodes"}
-        </Button>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <Button
+            onClick={() => processEpisodes()}
+            disabled={isProcessing}
+            size="lg"
+          >
+            {isProcessing ? "Processing Episodes..." : "Process All Episodes"}
+          </Button>
+
+          <Button
+            onClick={downloadAllEpisodes}
+            disabled={completedCount === 0}
+            variant="outline"
+            size="lg"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Download All ({completedCount})
+          </Button>
+
+          {errorCount > 0 && (
+            <Button
+              onClick={() => processEpisodes(true)}
+              disabled={isProcessing}
+              variant="secondary"
+              size="lg"
+            >
+              Retry Failed ({errorCount})
+            </Button>
+          )}
+        </div>
 
         <div className="space-y-3 max-h-96 overflow-y-auto">
           {downloadItems.map((item) => (

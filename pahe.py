@@ -37,16 +37,24 @@ try:
         def get(self, url, **kwargs):
             page = self.context.new_page()
             response_obj = None
-            
+
             def handle_response(response):
                 nonlocal response_obj
                 # Capture the response for the URL we're requesting
                 if url in response.url:
                     response_obj = response
-            
+
             page.on("response", handle_response)
-            
+
             try:
+                # For API requests, ensure we start from a clean state
+                if 'api?' in url:
+                    # Navigate to main page first to reset browser state
+                    try:
+                        page.goto("https://animepahe.si/", wait_until="domcontentloaded", timeout=5000)
+                    except:
+                        pass  # Ignore navigation errors
+
                 # Visit the page and wait for it to load
                 # Use load state to wait for the page to be ready
                 page.goto(url, wait_until='load', timeout=30000)

@@ -88,7 +88,8 @@ async def parse_link(request: ParseLinkRequest):
         final_link = await loop.run_in_executor(executor, anime_api.parse_link, request.url)
         return {"final_link": final_link}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        error_msg = f"Failed to parse download link: {str(e)}"
+        raise HTTPException(status_code=500, detail=error_msg)
 
 @app.post("/api/get-kwik-link")
 async def get_kwik_link(request: KwikLinkRequest):
@@ -98,7 +99,8 @@ async def get_kwik_link(request: KwikLinkRequest):
         download_link = await loop.run_in_executor(executor, anime_api.get_kwik_download_link, request.url)
         return {"download_link": download_link}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        error_msg = f"Failed to get download link: {str(e)}"
+        raise HTTPException(status_code=500, detail=error_msg)
 
 if __name__ == "__main__":
     import uvicorn

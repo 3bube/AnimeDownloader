@@ -44,9 +44,15 @@ function App() {
       setAnimeList(results);
       if (results.length > 0) {
         setStep("select");
+      } else {
+        setError("No anime found. Try a different search term.");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to search anime");
+      setError(
+        `Search failed: ${
+          err instanceof Error ? err.message : "Unknown error occurred"
+        }`
+      );
     } finally {
       setIsLoading(false);
     }
@@ -64,7 +70,9 @@ function App() {
       setStep("episodes");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to get episode count"
+        `Failed to load episode information: ${
+          err instanceof Error ? err.message : "Unknown error occurred"
+        }`
       );
     } finally {
       setIsLoading(false);
@@ -96,7 +104,9 @@ function App() {
       setStep("quality");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to get download links"
+        `Failed to load episode data: ${
+          err instanceof Error ? err.message : "Unknown error occurred"
+        }`
       );
     } finally {
       setIsLoading(false);
@@ -119,6 +129,11 @@ function App() {
     setSelectedLanguage("");
     setSelectedQuality(0);
     setError(null);
+  };
+
+  const handleNewDownload = () => {
+    // Open new tab with the app
+    window.open(window.location.href, "_blank");
   };
 
   return (
@@ -301,8 +316,12 @@ function App() {
               selectedQuality={selectedQuality}
               episodeRange={episodeRange}
             />
-            <Button onClick={handleReset} variant="outline" className="w-full">
-              Start New Download
+            <Button
+              onClick={handleNewDownload}
+              variant="outline"
+              className="w-full"
+            >
+              Start New Download (Opens in New Tab)
             </Button>
           </div>
         )}
