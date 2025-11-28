@@ -1,113 +1,109 @@
-import requests
+import os
+import sys
 
-BASE = "https://animepahe.ru/api"
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-    "Accept": "application/json",
-}
-
+# Set the Current Working Directory to this script directory
+script_directory = os.path.dirname(os.path.realpath(__file__))
+os.chdir(script_directory)
 
 def search_anime(query: str):
-    """
-    Search for anime using AnimePahe's hidden JSON API.
-    """
-    url = f"{BASE}?m=search&q={query}"
-    resp = requests.get(url, headers=HEADERS)
+    """Search for anime and return list of anime info using the established session"""
+    import pahe
+    from urllib.parse import quote
 
-    if resp.status_code != 200:
-        raise Exception(f"Search failed: {resp.text}")
+    # Use the same session that Playwright/curl_cffi established
+    base_url = "https://animepahe.si/api"
+    search_url = f"{base_url}?m=search&q={quote(query)}"
 
-    data = resp.json()
+    try:
+        response = pahe.session.get(search_url, timeout=10)
 
-    # Expected frontend structure
-    results = []
-    for item in data.get("data", []):
-        results.append({
-            "title": item.get("title"),
-            "type": item.get("type"),
-            "episodes": item.get("episodes"),
-            "status": item.get("status"),
-            "year": item.get("year"),
-            "score": item.get("score"),
-            "session_id": item.get("session")
+        if response.status_code != 200:
+            print(f"Search failed with status {response.status_code}")
+            return []
+
+        # Handle both JSON response and potential HTML challenges
+        content_type = response.headers.get('Content-Type', '').lower()
+
+        if 'json' in content_type:
+            data = response.json()
+        else:
+            # Try to parse as JSON anyway (some APIs return JSON with wrong content-type)
+            try:
+                data = response.json()
+            except:
+                print(f"Search returned non-JSON response: {response.text[:200]}...")
+                return []
+
+        anime_list = data.get("data", [])
+
+        if not anime_list:
+            return []
+
+        # Convert to dict format for API
+        results = []
+        for anime in anime_list:
+            results.append({
+                "title": anime.get("title", ""),
+                "type": anime.get("type", ""),
+                "episodes": anime.get("episodes", 0),
+                "status": anime.get("status", ""),
+                "year": anime.get("year", 0),
+                "score": anime.get("score", 0.0),
+                "session_id": anime.get("session", "")
+            })
+
+        return results
+
+    except Exception as e:
+        print(f"Search error: {e}")
+        return []
+
+
+def get_episode_count(session_id: str) -> int:
+    """Get the actual episode count for an anime"""
+    import pahe
+    total_episodes = pahe.get_actual_episode_count(session_id=session_id)
+    if total_episodes == 0:
+        return 0
+    return total_episodes
+
+def get_episodes(session_id: str, episode_range: tuple[int, int]):
+    """Get episode data for the given range"""
+    import pahe
+    episode_data = pahe.mid_apahe(session_id=session_id, episode_range=list(episode_range))
+
+    episodes = []
+    for ep_num, ep_session_id in episode_data:
+        episodes.append({
+            "episode_number": ep_num,
+            "session_id": ep_session_id
         })
+    return episodes
 
-    return results
+def get_download_links(anime_id: str, episode_ids: list[str]):
+    """Get download links for episodes"""
+    import pahe
+    episodes_data = pahe.dl_apahe1(anime_id=anime_id, episode_ids=episode_ids)
 
+    # episodes_data keys are indices (0, 1, 2, ...) corresponding to episode_ids list
+    result = {}
+    for key in sorted(episodes_data.keys()):
+        value = episodes_data[key]
+        links = []
+        for link_info in value:
+            link, size, lang = link_info
+            if lang == '':
+                lang = 'jpn'
+            links.append([link, size, lang])
+        result[str(key)] = links  # Use string key as in API
+    return result
 
-def get_episode_count(session_id: str):
-    """
-    Get the number of episodes using the release endpoint.
-    """
-    url = f"{BASE}?m=release&id={session_id}&sort=episode_asc&page=1"
-    resp = requests.get(url, headers=HEADERS)
+def parse_link(url: str) -> str:
+    """Parse a download link"""
+    import pahe
+    return pahe.dl_apahe2(url)
 
-    if resp.status_code != 200:
-        raise Exception(f"Failed to get episode count: {resp.text}")
-
-    data = resp.json()
-    return data.get("total", 0)
-
-
-def get_episodes(session_id: str, episode_range):
-    """
-    Fetch episodes for a session_id and return only selected range.
-    """
-    start, end = episode_range
-
-    url = f"{BASE}?m=release&id={session_id}&sort=episode_asc"
-    resp = requests.get(url, headers=HEADERS)
-
-    if resp.status_code != 200:
-        raise Exception(resp.text)
-
-    episodes = resp.json().get("data", [])
-
-    # Filter episodes
-    filtered = [
-        ep for ep in episodes
-        if start <= ep.get("episode", 0) <= end
-    ]
-
-    # Format output for frontend
-    return [
-        {
-            "episode_number": ep["episode"],
-            "session_id": ep["session"]
-        }
-        for ep in filtered
-    ]
-
-
-def get_download_links(anime_id: str, episode_ids):
-    """
-    Get all download links for the given episode session_ids.
-    """
-    results = {}
-
-    for ep_id in episode_ids:
-        url = f"{BASE}?m=links&id={ep_id}&p=kwik"
-        resp = requests.get(url, headers=HEADERS)
-
-        if resp.status_code != 200:
-            raise Exception(resp.text)
-
-        results[str(ep_id)] = resp.json()
-
-    return results
-
-
-def parse_link(url: str):
-    """
-    Resolve redirect-based links.
-    """
-    resp = requests.get(url, headers=HEADERS, allow_redirects=True)
-    return resp.url
-
-
-def get_kwik_download_link(url: str):
-    """
-    Resolve kwik.cx redirect link.
-    """
-    resp = requests.get(url, headers=HEADERS, allow_redirects=True)
-    return resp.url
+def get_kwik_download_link(url: str) -> str:
+    """Get the final download link from kwik"""
+    import kwik_token
+    return kwik_token.get_dl_link(url)

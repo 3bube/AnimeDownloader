@@ -19,7 +19,7 @@ In the root directory, start the FastAPI server:
 
 ```bash
 # Make sure you're in the root directory (not frontend/)
-python api_server.py
+python server.py
 ```
 
 The API server will run on `http://localhost:8000`
@@ -35,15 +35,70 @@ npm run dev
 
 The frontend will be available at `http://localhost:3000`
 
-## Usage
+## How to Download Anime
 
-1. Open your browser to `http://localhost:3000`
-2. Click "View Setup Instructions" if you need help setting up
-3. Search for an anime
-4. Select an anime from the results
-5. Choose episode range
-6. Select language and quality
-7. Process and download episodes
+Follow these steps to download your favorite anime episodes:
+
+### Step 1: Access the Application
+
+1. Open your browser and go to `http://localhost:3000`
+2. You'll see the AnimeDownloader interface with a search bar
+
+### Step 2: Search for Anime
+
+1. Enter the name of the anime you want to download in the search bar
+2. Click the search button or press Enter
+3. Wait for the search results to load (this may take a few seconds)
+
+### Step 3: Select Your Anime
+
+1. Browse through the search results
+2. Click on the anime card you want to download
+3. The app will automatically fetch episode information
+
+### Step 4: Choose Episode Range
+
+1. You'll see the total number of episodes available
+2. Use the episode range selector to choose which episodes to download
+3. You can select a single episode or a range (e.g., episodes 1-12)
+4. Click "Continue" when you've selected your range
+
+### Step 5: Select Language and Quality
+
+1. Choose your preferred language (e.g., Japanese, English)
+2. Select the video quality (e.g., 720p, 1080p)
+3. Click "Continue to Download"
+
+### Step 6: Download Episodes
+
+1. Review your selections on the download page
+2. Click the download button for each episode you want
+3. The download will start automatically
+4. Episodes will be saved to the `Downloads` folder in the project directory
+5. Each anime gets its own subfolder with the anime name
+
+### Step 7: Monitor Progress
+
+- The app shows download progress for each episode
+- You can download multiple episodes simultaneously
+- Downloads are resumable if interrupted
+
+### Step 8: Start New Download
+
+- Click "Start New Download" to search for another anime
+- Your previous downloads remain in the Downloads folder
+
+## Download Location
+
+All downloaded episodes are saved to:
+
+```
+AnimeDownloader/Downloads/[Anime Name]/
+```
+
+Each episode file is named as: `[Episode Number]_[Language]_[Quality].mp4`
+
+Example: `1_jpn_720.mp4`
 
 ## Troubleshooting
 

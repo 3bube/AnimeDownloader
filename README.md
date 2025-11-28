@@ -48,7 +48,16 @@ AnimeDownloader is your trusty sidekick in the world of anime. It's your one-sto
 
 4. **Open your browser to `http://localhost:3000`** and start downloading! 🎉
 
-See [FRONTEND_SETUP.md](./FRONTEND_SETUP.md) for detailed frontend setup instructions.
+See [FRONTEND_SETUP.md](./FRONTEND_SETUP.md) for detailed frontend setup instructions and download steps.
+
+## Quick Download Guide 📥
+
+1. **Search**: Enter anime name in the search bar
+2. **Select**: Choose your anime from the results
+3. **Episodes**: Pick episode range (e.g., 1-12)
+4. **Quality**: Select language and video quality
+5. **Download**: Click download buttons for each episode
+6. **Location**: Files save to `Downloads/[Anime Name]/` folder
 
 ## How start.bat Works 🔧
 
