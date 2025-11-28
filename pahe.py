@@ -429,6 +429,13 @@ def mid_apahe(session_id: str , episode_range: list) -> list:
             print(f"URL: {url2}")
             continue
     
+    # Debug: Show what episodes were actually found
+    if episodes_dict:
+        found_episodes = sorted(episodes_dict.keys())
+        print(f"Debug: Found {len(episodes_dict)} episode(s) in API response with numbers: {found_episodes[:20]}{'...' if len(found_episodes) > 20 else ''}")
+    else:
+        print(f"Debug: No episodes found in API response for pages {start_page}-{end_page}")
+    
     # Now extract episodes in the requested range based on actual episode numbers
     # Return a list of tuples: (episode_number, session_id)
     # This allows the caller to know which episode number each session ID corresponds to
@@ -443,6 +450,25 @@ def mid_apahe(session_id: str , episode_range: list) -> list:
     
     if missing_episodes:
         print(f"Warning: {len(missing_episodes)} episode(s) not found in API response: {missing_episodes}")
+        if episodes_dict:
+            found_ep_nums = sorted(episodes_dict.keys())
+            print(f"Note: API returned episodes with numbers {found_ep_nums[:10]}{'...' if len(found_ep_nums) > 10 else ''}")
+            # If we found episodes but none match the requested range, map them to the requested range
+            # This handles cases where episode numbering might be different than expected (e.g., Season 2 continues from Season 1)
+            if len(result) == 0 and len(episodes_dict) > 0:
+                print(f"Warning: No episodes matched requested range [{start_episode}-{end_episode}], but found {len(episodes_dict)} episode(s) in API.")
+                # Check if the number of found episodes matches the requested range
+                requested_count = end_episode - start_episode + 1
+                if len(episodes_dict) == requested_count:
+                    print(f"Mapping API episodes {found_ep_nums[0]}-{found_ep_nums[-1]} to requested range {start_episode}-{end_episode}")
+                    # Map the found episodes to the requested episode numbers
+                    for idx, api_ep_num in enumerate(found_ep_nums):
+                        mapped_ep_num = start_episode + idx
+                        result.append((mapped_ep_num, episodes_dict[api_ep_num]))
+                else:
+                    # Number doesn't match, return all found episodes with their original numbers
+                    print(f"Note: Found {len(episodes_dict)} episode(s) but requested {requested_count}. Returning all found episodes with original numbers.")
+                    result = [(ep_num, episodes_dict[ep_num]) for ep_num in found_ep_nums]
     else:
         print(f"Successfully fetched {len(result)} episode(s) from API")
     

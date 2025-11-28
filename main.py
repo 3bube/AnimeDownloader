@@ -251,10 +251,20 @@ for key in sorted(episodes_data.keys()):
             sorted_links[lang][size].append(link)
         episodes[episode_number] = sorted_links
 
-
+# Check if we have any episodes before proceeding
+if not episodes:
+    print(f"\nError: No episodes were found for the requested range [{episode_range[0]}-{episode_range[1]}]")
+    print("This could mean:")
+    print("  1. The episodes don't exist yet")
+    print("  2. The episode numbering is different (e.g., Season 2 continues from Season 1)")
+    print("  3. The API is temporarily unavailable")
+    print("\nPlease try again or check the episode numbers.")
+    exit(1)
 
 # Input: Choose language and quality
-available_langs = list(episodes[episode_range[0]].keys())
+# Use the first available episode to get language/quality options
+first_episode = min(episodes.keys())
+available_langs = list(episodes[first_episode].keys())
 print("Languages Available:")
 lang_index = show_menu(available_langs, "Select language:")
 
@@ -264,7 +274,7 @@ if lang_index is None:
 
 lang = available_langs[lang_index]
 
-available_quality = list(episodes[episode_range[0]][lang])
+available_quality = list(episodes[first_episode][lang])
 # sorting the quality list to show the highest quality first
 available_quality.sort(reverse=True)
 available_quality_str = [str(i) for i in available_quality]
