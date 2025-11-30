@@ -122,7 +122,9 @@ list_of_anime = pahe.search_apahe(query)
 # exit if no anime found. 
 if len(list_of_anime) == 0:
     print("No anime found.!")
-    exit()
+    print("please try a different search term")
+    input("Press enter to exit...")
+    sys.exit(1)
 
 
 # Display search results
@@ -133,7 +135,8 @@ choice_index = show_menu(list_of_titles, "Select an anime:")
 
 if choice_index is None:
     print("No selection made. Exiting.")
-    exit()
+    input("Press enter to exit...")
+    sys.exit(1)
 
 # get the selected anime of choice
 selected_anime = list_of_anime[choice_index]
