@@ -7,3 +7,4 @@ tqdm
 colorama
 simple_term_menu
 questionary
+schedule
